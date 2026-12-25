@@ -19,7 +19,7 @@ BAR_WIDTH = 100
 
 
 def load_env():
-    path = os.path.join(HERE, ".env")
+    path = os.path.expanduser(os.environ.get("TG_ENV_FILE") or os.path.join(HERE, ".env"))
     if os.path.exists(path):
         for line in open(path, encoding="utf-8"):
             line = line.strip()
@@ -34,7 +34,8 @@ def make_client():
     api_hash = os.environ.get("TG_API_HASH")
     if not api_id or not api_hash:
         sys.exit("Missing TG_API_ID / TG_API_HASH. Copy .env.example to .env and fill them in.")
-    return TelegramClient(SESSION, int(api_id), api_hash)
+    session = os.path.expanduser(os.environ.get("TG_SESSION_PATH") or SESSION)
+    return TelegramClient(session, int(api_id), api_hash)
 
 
 def entity_type(ent):

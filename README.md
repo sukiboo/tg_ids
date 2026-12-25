@@ -22,6 +22,28 @@ app sees). It currently does two things:
    ```
    Cached in `tg.session` — a full-account credential, gitignored. Keep it private.
 
+## Keep credentials outside the checkout
+
+Use a private directory (mode `700`) and a private env file (mode `600`).
+Put the API keys and session path in that file:
+
+```dotenv
+TG_API_ID=...
+TG_API_HASH=...
+TG_SESSION_PATH=~/.local/share/telegram-data/tg.session
+```
+
+Create the session's parent directory with mode `700`, then run:
+
+```bash
+umask 077
+TG_ENV_FILE="$HOME/.config/tg_ids/.env" ./tg whoami
+```
+
+Without these overrides, the CLI still reads `.env` and saves `tg.session`
+beside the script. Exported history goes under `export/` relative to the
+current working directory, regardless of where the CLI is installed.
+
 ## Look up IDs
 
 ```bash
